@@ -1,0 +1,78 @@
+<resources>
+    <string name="app_name">HashPulse</string>
+
+    <!-- Auth -->
+    <string name="auth_title">Minería Cloud BTC</string>
+    <string name="auth_subtitle">Potencia en la nube desde 80 H/s al instante. Controla tu hash, escala a Premium y retira Bitcoin a cualquier wallet.</string>
+    <string name="auth_google_button">Continuar con Google</string>
+    <string name="auth_badge_instant">Inicio en 80 H/s</string>
+    <string name="auth_badge_btc">Red Bitcoin (BTC)</string>
+    <string name="auth_badge_cloud">100% En la Nube</string>
+    <string name="auth_error_missing_client_id">Falta configuración de Google Sign-In.</string>
+    <string name="auth_error_unexpected_cred">Tipo de credencial inesperado.</string>
+    <string name="auth_error_generic">No se pudo iniciar sesión. Intenta de nuevo.</string>
+
+    <!-- Navigation -->
+    <string name="nav_dashboard">Panel</string>
+    <string name="nav_plans">Planes</string>
+    <string name="nav_withdraw">Retirar</string>
+    <string name="sign_out">Cerrar sesión</string>
+
+    <!-- Dashboard -->
+    <string name="dashboard_title">Panel de Control</string>
+    <string name="dashboard_active_miner">Minero Cloud Activo</string>
+    <string name="dashboard_paused_miner">Minero en Pausa</string>
+    <string name="dashboard_balance_label">Balance BTC Disponible</string>
+    <string name="dashboard_hashrate_label">Potencia de Minado</string>
+    <string name="dashboard_start_mining">Iniciar Minería</string>
+    <string name="dashboard_pause_mining">Pausar Minería</string>
+    <string name="dashboard_sync_cloud">Sincronizar</string>
+    <string name="dashboard_telemetry_title">Telemetría en Tiempo Real</string>
+    <string name="dashboard_yield_daily">Rendimiento Est. / 24h</string>
+    <string name="dashboard_total_mined">Total Minado</string>
+    <string name="dashboard_total_withdrawn">Total Retirado</string>
+    <string name="dashboard_pool_status">Nodos Cloud</string>
+    <string name="dashboard_pool_nodes_free">2 Nodos • Pool Estándar</string>
+    <string name="dashboard_pool_nodes_premium">24 Nodos • Pool Prioritario</string>
+    <string name="dashboard_quick_withdraw">Retirar BTC</string>
+    <string name="dashboard_quick_upgrade">Mejorar Plan</string>
+    <string name="dashboard_live_pulse">Pulso de Hashrate</string>
+
+    <!-- Plans -->
+    <string name="plans_title">Planes de Minería</string>
+    <string name="plans_subtitle">Escala tu potencia de minado en la nube en cualquier momento sin hardware físico.</string>
+    <string name="plan_free_name">Plan Básico Gratuito</string>
+    <string name="plan_free_badge">Inicio Rápido</string>
+    <string name="plan_free_price">0 € / mes</string>
+    <string name="plan_free_hash">80 H/s</string>
+    <string name="plan_free_desc">Ideal para comenzar a minar Bitcoin desde el primer segundo en la nube.</string>
+    <string name="plan_premium_name">Plan Premium</string>
+    <string name="plan_premium_badge">Quantum Pro 50x</string>
+    <string name="plan_premium_price">29,99 € / mes</string>
+    <string name="plan_premium_hash">1.250 H/s</string>
+    <string name="plan_premium_desc">Máxima potencia dedicada en granjas ASIC cloud con retiros sin comisión.</string>
+    <string name="plan_active_badge">Plan Activo</string>
+    <string name="plan_activate_free">Usar Plan Gratuito</string>
+    <string name="plan_activate_premium">Activar Plan Premium</string>
+    <string name="plan_switched_msg">Plan actualizado correctamente en la nube.</string>
+
+    <!-- Withdraw -->
+    <string name="withdraw_title">Retirar Bitcoin (BTC)</string>
+    <string name="withdraw_subtitle">Envía tus BTC a cualquier dirección Bitcoin o wallet externa.</string>
+    <string name="withdraw_available">Disponible para retiro</string>
+    <string name="withdraw_address_label">Dirección de Wallet o BTC</string>
+    <string name="withdraw_address_hint">bc1q..., 1..., 3... o cualquier dirección wallet</string>
+    <string name="withdraw_amount_label">Cantidad a retirar (BTC)</string>
+    <string name="withdraw_fee_label">Comisión de red</string>
+    <string name="withdraw_fee_zero">0.00000000 BTC (Sin comisión Premium)</string>
+    <string name="withdraw_net_label">Recibirás (Neto)</string>
+    <string name="withdraw_submit">Confirmar Retiro BTC</string>
+    <string name="withdraw_history_title">Historial de Retiros</string>
+    <string name="withdraw_history_empty">Aún no has realizado retiros. Mina BTC en el panel y retira a cualquier dirección.</string>
+    <string name="withdraw_success_msg">Retiro enviado correctamente a la red BTC.</string>
+    <string name="withdraw_error_address">Ingresa una dirección wallet o BTC válida (mínimo 8 caracteres).</string>
+    <string name="withdraw_error_amount">Ingresa un monto válido dentro de tu balance disponible.</string>
+    <string name="withdraw_error_min">El retiro mínimo es 0.00000100 BTC (100 sats).</string>
+    <string name="withdraw_copy_tx">Copiar TxID</string>
+    <string name="withdraw_tx_copied">TxID copiado al portapapeles</string>
+</resources>

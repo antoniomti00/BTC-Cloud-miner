@@ -1,0 +1,150 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidMinerProfile(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+             data.email is string && data.email.size() <= 120 &&
+             data.planId in ['FREE', 'PREMIUM'] &&
+             data.hashRateHs is number &&
+             ((data.planId == 'FREE' && (data.hashRateHs == 80 || data.hashRateHs == 25)) ||
+              (data.planId == 'PREMIUM' && data.hashRateHs == 1250)) &&
+             data.btcBalance is number && data.btcBalance >= 0 && data.btcBalance <= 1000 &&
+             data.totalMinedBtc is number && data.totalMinedBtc >= 0 && data.totalMinedBtc <= 1000 &&
+             data.totalWithdrawnBtc is number && data.totalWithdrawnBtc >= 0 && data.totalWithdrawnBtc <= 1000 &&
+             data.miningActive is bool &&
+             data.savedWalletAddress is string && data.savedWalletAddress.size() <= 120;
+    }
+
+    function isValidWithdrawalRecord(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.walletAddress is string && data.walletAddress.size() >= 8 && data.walletAddress.size() <= 120 &&
+             data.addressType is string && data.addressType.size() >= 1 && data.addressType.size() <= 40 &&
+             data.amountBtc is number && data.amountBtc > 0 && data.amountBtc <= 1000 &&
+             data.feeBtc is number && data.feeBtc >= 0 && data.feeBtc < data.amountBtc &&
+             data.netBtc is number && data.netBtc > 0 && data.netBtc <= data.amountBtc &&
+             data.planAtWithdrawal in ['FREE', 'PREMIUM'] &&
+             data.txHash is string && data.txHash.size() >= 16 && data.txHash.size() <= 96 &&
+             data.status in ['PROCESSING', 'CONFIRMED'];
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll([
+                         'userId', 'displayName', 'email', 'planId', 'hashRateHs',
+                         'btcBalance', 'totalMinedBtc', 'totalWithdrawnBtc',
+                         'miningActive', 'savedWalletAddress', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'displayName', 'email', 'planId', 'hashRateHs',
+                         'btcBalance', 'totalMinedBtc', 'totalWithdrawnBtc',
+                         'miningActive', 'savedWalletAddress', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().createdAt is timestamp &&
+                       incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time &&
+                       (incoming().planId != 'FREE' || incoming().hashRateHs == 80) &&
+                       isValidMinerProfile(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidMinerProfile(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time &&
+                       (
+                         // Action 1: Sync mining progress / toggle active mining
+                         (
+                           incoming().diff(existing()).affectedKeys().hasOnly(['btcBalance', 'totalMinedBtc', 'miningActive', 'updatedAt']) &&
+                           incoming().totalMinedBtc >= existing().totalMinedBtc
+                         ) ||
+                         // Action 2: Switch cloud mining plan (FREE 80 H/s <-> PREMIUM 1250 H/s)
+                         (
+                           incoming().diff(existing()).affectedKeys().hasOnly(['planId', 'hashRateHs', 'updatedAt']) &&
+                           (incoming().planId != 'FREE' || incoming().hashRateHs == 80)
+                         ) ||
+                         // Action 3: Deduct balance for BTC withdrawal & store last wallet address
+                         (
+                           incoming().diff(existing()).affectedKeys().hasOnly(['btcBalance', 'totalWithdrawnBtc', 'savedWalletAddress', 'updatedAt']) &&
+                           incoming().btcBalance <= existing().btcBalance &&
+                           incoming().totalWithdrawnBtc >= existing().totalWithdrawnBtc
+                         ) ||
+                         // Action 4: Update display profile or saved wallet address
+                         incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'savedWalletAddress', 'updatedAt'])
+                       );
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /withdrawals/{withdrawalId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(withdrawalId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(withdrawalId) &&
+                         incoming().userId == userId &&
+                         incoming().keys().hasAll([
+                           'userId', 'walletAddress', 'addressType',
+                           'amountBtc', 'feeBtc', 'netBtc', 'planAtWithdrawal',
+                           'txHash', 'status', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'walletAddress', 'addressType',
+                           'amountBtc', 'feeBtc', 'netBtc', 'planAtWithdrawal',
+                           'txHash', 'status', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().createdAt is timestamp &&
+                         incoming().createdAt <= request.time &&
+                         incoming().updatedAt is timestamp &&
+                         incoming().updatedAt <= request.time &&
+                         isValidWithdrawalRecord(incoming()) &&
+                         exists(/databases/$(database)/documents/users/$(userId));
+
+        allow update: if isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(withdrawalId) &&
+                         isValidWithdrawalRecord(incoming()) &&
+                         existing().status != 'CONFIRMED' &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().updatedAt is timestamp &&
+                         incoming().updatedAt <= request.time &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+
+        allow delete: if false;
+      }
+    }
+  }
+}

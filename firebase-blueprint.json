@@ -1,0 +1,158 @@
+{
+  "entities": {
+    "MinerProfile": {
+      "title": "MinerProfile",
+      "description": "Cloud Bitcoin miner profile, active plan, hashrate, BTC balances, and saved withdrawal wallet.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the miner."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Display name shown in the dashboard."
+        },
+        "email": {
+          "type": "string",
+          "description": "Authenticated account email."
+        },
+        "planId": {
+          "type": "string",
+          "enum": ["FREE", "PREMIUM"],
+          "description": "Active cloud mining plan identifier."
+        },
+        "hashRateHs": {
+          "type": "number",
+          "description": "Current cloud hashing power in H/s (80 for FREE, 1250 for PREMIUM)."
+        },
+        "btcBalance": {
+          "type": "number",
+          "description": "Available BTC balance ready for withdrawal."
+        },
+        "totalMinedBtc": {
+          "type": "number",
+          "description": "Cumulative BTC mined across sessions."
+        },
+        "totalWithdrawnBtc": {
+          "type": "number",
+          "description": "Cumulative BTC withdrawn to external wallets."
+        },
+        "miningActive": {
+          "type": "boolean",
+          "description": "Whether cloud mining is currently running."
+        },
+        "savedWalletAddress": {
+          "type": "string",
+          "description": "Last used BTC or external wallet withdrawal address."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "email",
+        "planId",
+        "hashRateHs",
+        "btcBalance",
+        "totalMinedBtc",
+        "totalWithdrawnBtc",
+        "miningActive",
+        "savedWalletAddress",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "WithdrawalRecord": {
+      "title": "WithdrawalRecord",
+      "description": "Immutable BTC withdrawal transaction sent to any BTC or external wallet address.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "walletAddress": {
+          "type": "string",
+          "description": "Destination BTC or wallet address."
+        },
+        "addressType": {
+          "type": "string",
+          "description": "Detected address format label."
+        },
+        "amountBtc": {
+          "type": "number",
+          "description": "Gross withdrawal amount in BTC."
+        },
+        "feeBtc": {
+          "type": "number",
+          "description": "Network fee deducted in BTC."
+        },
+        "netBtc": {
+          "type": "number",
+          "description": "Net BTC sent to destination address."
+        },
+        "planAtWithdrawal": {
+          "type": "string",
+          "enum": ["FREE", "PREMIUM"],
+          "description": "Cloud mining plan active when withdrawal was requested."
+        },
+        "txHash": {
+          "type": "string",
+          "description": "Simulated BTC transaction hash reference."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["PROCESSING", "CONFIRMED"],
+          "description": "Withdrawal processing state."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "walletAddress",
+        "addressType",
+        "amountBtc",
+        "feeBtc",
+        "netBtc",
+        "planAtWithdrawal",
+        "txHash",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/MinerProfile"
+      },
+      "description": "Per-user cloud mining state, plan, hashrate, and BTC balance."
+    },
+    "/users/{userId}/withdrawals/{withdrawalId}": {
+      "schema": {
+        "$ref": "#/entities/WithdrawalRecord"
+      },
+      "description": "User-scoped BTC withdrawal transaction ledger."
+    }
+  }
+}

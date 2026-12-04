@@ -1,0 +1,6 @@
+{
+  "name": "HashPulse",
+  "description": "Cloud Bitcoin (BTC) mining dashboard with Free Basic (80 H/s) and Premium plans plus BTC wallet withdrawals.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
